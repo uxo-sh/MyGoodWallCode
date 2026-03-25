@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Amazing Tech Facts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2e;
+      --accent: #00f5c4;
+      --accent2: #ff4d6d;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --glow: rgba(0, 245, 196, 0.15);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridPan 20s linear infinite;
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes gridPan {
+      0%   { background-position: 0 0; }
+      100% { background-position: 48px 48px; }
+    }
+
+    /* Glowing orbs */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0,245,196,0.06) 0%, transparent 70%);
+      top: -200px; left: -200px;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbFloat {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(120px, 80px); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      animation: fadeDown 0.8s cubic-bezier(.23,1,.32,1) both;
+    }
+
+    .label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .label::before, .label::after {
+      content: '';
+      display: inline-block;
+      width: 32px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.6;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Fact Card ── */
+    .card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 3rem;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.9s 0.15s cubic-bezier(.23,1,.32,1) both;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .card.lit::before { opacity: 1; }
+
+    .card-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      width: 100%;
+    }
+
+    .fact-number {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-style: italic;
+    }
+
+    .fact-text {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      line-height: 1.75;
+      color: var(--text);
+      font-weight: 300;
+      transition: opacity 0.2s;
+    }
+
+    .fact-text.fading { opacity: 0; transform: translateY(6px); }
+    .fact-text {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .fact-emoji {
+      font-size: 2rem;
+      line-height: 1;
+      filter: grayscale(0.1);
+    }
+
+    /* Corner decorations */
+    .corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.4;
+    }
+    .corner.tl { top: 12px; left: 12px; border-width: 1.5px 0 0 1.5px; }
+    .corner.tr { top: 12px; right: 12px; border-width: 1.5px 1.5px 0 0; }
+    .corner.bl { bottom: 12px; left: 12px; border-width: 0 0 1.5px 1.5px; }
+    .corner.br { bottom: 12px; right: 12px; border-width: 0 1.5px 1.5px 0; }
+
+    /* ── Button ── */
+    .btn-wrap {
+      animation: fadeUp 0.9s 0.3s cubic-bezier(.23,1,.32,1) both;
+    }
+
+    .btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.3s ease;
+      box-shadow: 0 0 0 0 var(--glow);
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,0.25) 50%, transparent 60%);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px var(--glow), 0 8px 24px rgba(0,245,196,0.2);
+    }
+
+    .btn:hover::after { transform: translateX(100%); }
+
+    .btn:active {
+      transform: translateY(0) scale(0.97);
+      box-shadow: 0 0 16px var(--glow);
+    }
+
+    /* Pulse ring on click */
+    .btn .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      border: 2px solid var(--accent);
+      opacity: 0;
+      transform: scale(1);
+      pointer-events: none;
+    }
+
+    .btn.pulsing .ring {
+      animation: ringPulse 0.5s ease-out forwards;
+    }
+
+    @keyframes ringPulse {
+      from { opacity: 0.7; transform: scale(1); }
+      to   { opacity: 0;   transform: scale(1.18); }
+    }
+
+    /* ── Counter ── */
+    .counter {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      animation: fadeUp 0.9s 0.45s cubic-bezier(.23,1,.32,1) both;
+    }
+
+    .counter-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── Keyframes ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      position: fixed;
+      bottom: 0; left: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+      z-index: 99;
+      box-shadow: 0 0 8px var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<div class="container">
+  <div class="header">
+    <p class="label">knowledge base</p>
+    <h1>Amazing Tech Facts</h1>
+  </div>
+
+  <div class="card" id="card">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+    <div class="card-inner">
+      <span class="fact-emoji" id="emoji">💡</span>
+      <p class="fact-number" id="factNum">FACT #01</p>
+      <p class="fact-text" id="factText">Loading your first fact…</p>
+    </div>
+  </div>
+
+  <div class="btn-wrap">
+    <button class="btn" id="btn" onclick="nextFact()">
+      <span class="ring" id="ring"></span>
+      ⟳ &nbsp;New Fact
+    </button>
+  </div>
+
+  <p class="counter">
+    <span class="counter-dot"></span>
+    <span id="counter">Fact 1 of 15 — click to explore</span>
+  </p>
+</div>
+
+<script>
+  const facts = [
+    { emoji: "🌐", text: "The first website ever created is still online. It was made by Tim Berners-Lee in 1991 and simply described what the World Wide Web was." },
+    { emoji: "💾", text: "The first 1GB hard disk drive was released by IBM in 1980. It weighed about 250 kg and cost $40,000 — roughly $140,000 in today's money." },
+    { emoji: "🐛", text: "The first computer bug was a real bug — a moth found inside a Harvard Mark II computer relay in 1947. Grace Hopper taped it into the logbook." },
+    { emoji: "📱", text: "The first smartphone was IBM's Simon, released in 1994. It had email, a calendar, and a touchscreen — over a decade before the iPhone." },
+    { emoji: "🤖", text: "The word 'robot' comes from the Czech word 'robota,' meaning forced labor or drudgery. It was coined by playwright Karel Čapek in 1920." },
+    { emoji: "🔋", text: "If the human brain were a computer, it would perform roughly 1 exaFLOP — that's 10^18 calculations per second — using only 20 watts of power." },
+    { emoji: "🌍", text: "About 90% of all the world's data has been created in just the last two years, a trend that accelerates as connected devices multiply globally." },
+    { emoji: "🖥️", text: "The Apollo 11 guidance computer that landed humans on the Moon in 1969 had just 4KB of RAM — less than a modern refrigerator's control board." },
+    { emoji: "📧", text: "Roughly 333 billion emails are sent every single day worldwide. About 85% of them are spam or unsolicited bulk messages." },
+    { emoji: "🔐", text: "It would take a classical computer longer than the age of the universe to crack a 256-bit AES encryption key by brute force." },
+    { emoji: "⚡", text: "A single Google search query triggers computations across multiple data centers and uses about 0.3 watt-hours — similar to running an LED bulb for a few minutes." },
+    { emoji: "🧬", text: "DNA can store data with extraordinary density. One gram of DNA can theoretically hold about 215 petabytes — around 215 million gigabytes — of information." },
+    { emoji: "🎮", text: "The video game industry now generates more revenue than the global film and music industries combined, exceeding $200 billion annually." },
+    { emoji: "🐧", text: "Linux, the open-source kernel powering most of the world's servers and Android phones, was started in 1991 by a 21-year-old Finnish student named Linus Torvalds." },
+    { emoji: "🔵", text: "Bluetooth is named after Harald Bluetooth, a 10th-century Danish king who unified warring factions — fitting for a technology that connects disparate devices." },
+  ];
+
+  let current = -1;
+  const seen = new Set();
+
+  function nextFact() {
+    // Pulse button ring
+    const ring = document.getElementById('ring');
+    const btn = document.getElementById('btn');
+    ring.classList.remove('pulsing');
+    void ring.offsetWidth;
+    ring.classList.add('pulsing');
+
+    // Fade out text
+    const textEl = document.getElementById('factText');
+    textEl.classList.add('fading');
+
+    setTimeout(() => {
+      // Pick a new unseen fact
+      if (seen.size === facts.length) seen.clear();
+      let idx;
+      do { idx = Math.floor(Math.random() * facts.length); } while (idx === current || seen.has(idx));
+      current = idx;
+      seen.add(idx);
+
+      const fact = facts[idx];
+
+      document.getElementById('emoji').textContent = fact.emoji;
+      document.getElementById('factNum').textContent = `FACT #${String(idx + 1).padStart(2, '0')}`;
+      textEl.textContent = fact.text;
+      textEl.classList.remove('fading');
+
+      // Progress bar
+      const pct = (seen.size / facts.length) * 100;
+      document.getElementById('progress').style.width = pct + '%';
+
+      // Counter
+      document.getElementById('counter').textContent =
+        `Fact ${seen.size} of ${facts.length} — keep exploring`;
+
+      // Light up card border
+      const card = document.getElementById('card');
+      card.classList.remove('lit');
+      void card.offsetWidth;
+      card.classList.add('lit');
+    }, 220);
+  }
+
+  // Load first fact on page load
+  window.addEventListener('DOMContentLoaded', () => nextFact());
+</script>
+</body>
+</html>
